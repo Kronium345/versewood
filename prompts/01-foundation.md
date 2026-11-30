@@ -1,6 +1,6 @@
 # 01 · Foundation: design system, routes, API client, contract schemas, local database, tests
 
-Status: approved
+Status: built, device verification pending (see Result)
 
 ## Goal
 The create-expo-app template is gone. Versewood opens to its own tabs (Home, Explore, Library) in the Versewood look, with story routes in place. Underneath are the pieces every later plan builds on: twrnc design tokens and core UI primitives, centralized strings, Zod schemas for the v1 API contract, a typed backend client (with a marked fixture adapter while `api-versewood` isn't reachable), the versioned SQLite database with one anonymous local profile, and a Jest test setup. This is milestone 1 of the brief. Nothing playable yet.
@@ -70,3 +70,13 @@ Replace the template `README.md` with Versewood setup: install, `.env.example` (
 - Who owns what: API client details (`ApiError` kinds, retry policy, fixture adapter rule), SQLite provider/migrations/repositories.
 - Commands: `npm test`, `npm run generate:splash`.
 - Remove the note that the template screens still exist.
+
+## Result
+Built all 8 steps. `npx expo lint`, `npx tsc --noEmit`, `npm test` (56 tests, 5 suites) and `npx expo-doctor` (20/20) pass. Web rendered once in Chrome (Home: parchment canvas, Fraunces + Atkinson loaded, tab bar), then Metro was killed by low memory (~1 GB free with VS Code, Chrome and two Claude sessions open), so the remaining web, emulator and phone checks are still to run.
+
+Changes from the Decisions above, made while building:
+- **Dark mode** uses `useTheme().color(token)` (semantic `[light, dark]` pairs in `tailwind.config.js`), not twrnc `dark:` classes: React Compiler caches constant `tw\`\`` calls, which would freeze one theme. twrnc keeps layout, spacing, radii and `type-*`.
+- **SQLite** opens lazily through `getDb()` (`src/storage/db.ts`) and is read through React Query (`src/storage/queries.ts`), not `SQLiteProvider`: the web build renders on the server, where SQLite can't open.
+- Line heights sit at or above each font's own height (Fraunces 1.233×, Atkinson 1.30×), so Havenly's Android descender padding isn't needed.
+- Jest: `npm test` runs `--runInBand` (parallel workers ran this PC out of memory); `lucide-react-native` is mapped to its CJS build and `standard-navigation` is transformed.
+- npm on this PC: `npx expo install … -- --dev` put packages in `dependencies`; use `-- --save-dev`.

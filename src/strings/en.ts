@@ -1,0 +1,86 @@
+// Every user-facing string lives here (AGENTS.md: centralized, localization-ready, English only).
+// Screens import `t` and never inline copy.
+
+export const t = {
+  app: {
+    name: 'Versewood',
+    tagline: 'Step into the story of Scripture.',
+  },
+  tabs: {
+    home: 'Home',
+    explore: 'Explore',
+    library: 'Library',
+  },
+  home: {
+    title: 'Versewood',
+    subtitle: 'Step into the story of Scripture.',
+    storiesHeading: 'Stories',
+    emptyTitle: 'No stories yet',
+    emptyBody: 'New stories will appear here soon.',
+    loading: 'Loading stories…',
+  },
+  explore: {
+    title: 'Explore',
+    emptyTitle: 'The catalogue is coming',
+    emptyBody: 'Soon you can browse stories by testament and theme.',
+  },
+  library: {
+    title: 'Library',
+    emptyTitle: 'Nothing saved yet',
+    emptyBody: 'Stories you save or start will show up here.',
+  },
+  story: {
+    detailTitle: 'Story',
+    play: 'Start the story',
+    playTitle: 'Story player',
+    playEmpty: 'The story player arrives in a later update.',
+    scripture: 'Read it in the Bible',
+    scriptureTitle: 'Scripture',
+    scriptureEmpty: 'The passage will appear here.',
+    reflect: 'Reflect',
+    reflectTitle: 'Reflect',
+    reflectEmpty: 'Reflection questions will appear here.',
+    minutes: (n: number) => `${n} min`,
+  },
+  settings: {
+    title: 'Settings',
+    open: 'Settings',
+    audioHeading: 'Audio',
+    audioPlaceholder: 'Narration and music volume settings arrive with the story player.',
+    accessibilityHeading: 'Accessibility',
+    accessibilityPlaceholder: 'Versewood follows your device text size, dark mode and reduced motion settings.',
+    dataHeading: 'Your data',
+    dataBody: 'Progress and saved stories stay on this device. Nothing is sent anywhere.',
+    reset: 'Reset local data',
+    resetConfirmTitle: 'Reset local data?',
+    resetConfirmBody: 'This removes saved stories and progress from this device. It cannot be undone.',
+    resetConfirm: 'Reset',
+    resetDone: 'Local data was reset.',
+    cancel: 'Cancel',
+  },
+  badges: {
+    sample: 'Sample data',
+    retelling: 'Retelling',
+    scripture: 'Scripture',
+    prototype: 'Prototype',
+  },
+  errors: {
+    offlineTitle: "You're offline",
+    offlineBody: 'Connect to the internet and try again. Stories already on this device still work.',
+    timeoutTitle: 'This is taking too long',
+    timeoutBody: 'The server did not answer in time. Please try again.',
+    busyTitle: 'Too many requests',
+    busyBody: 'Please wait a moment and try again.',
+    unavailableTitle: 'Not available right now',
+    unavailableBody: 'This is temporarily unavailable. Please try again later.',
+    genericTitle: 'Something went wrong',
+    genericBody: 'Please try again.',
+    retry: 'Try again',
+  },
+  common: {
+    back: 'Back',
+  },
+  designSystem: {
+    title: 'Design system',
+  },
+} as const;

@@ -1,3 +1,4 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -5,9 +6,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
+import { createQueryClient } from '@/services/api';
+import { t } from '@/strings/en';
 import { fonts, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
+
+const queryClient = createQueryClient();
 
 export default function RootLayout() {
   const { scheme, color } = useTheme();
@@ -23,9 +28,26 @@ export default function RootLayout() {
   if (!fontsReady && Platform.OS !== 'web') return null;
 
   return (
-    <>
+    <QueryClientProvider client={queryClient}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color('canvas') } }} />
-    </>
+      <Stack
+        screenOptions={{
+          contentStyle: { backgroundColor: color('canvas') },
+          headerStyle: { backgroundColor: color('canvas') },
+          headerTintColor: color('ink'),
+          headerTitleStyle: { fontFamily: 'Fraunces_600SemiBold' },
+          headerShadowVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="story/[storyId]/index" options={{ title: t.story.detailTitle }} />
+        <Stack.Screen name="story/[storyId]/play" options={{ title: t.story.playTitle }} />
+        <Stack.Screen name="story/[storyId]/scripture" options={{ title: t.story.scriptureTitle }} />
+        <Stack.Screen name="story/[storyId]/reflect" options={{ title: t.story.reflectTitle }} />
+        <Stack.Screen name="settings" options={{ title: t.settings.title }} />
+        <Stack.Screen name="design-system" options={{ title: t.designSystem.title }} />
+      </Stack>
+    </QueryClientProvider>
   );
 }
