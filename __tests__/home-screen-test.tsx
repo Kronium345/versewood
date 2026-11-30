@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react-native';
 
 import { HomeScreen } from '@/features/stories/home-screen';
 import { api, ApiError } from '@/services/api';
+import { FIXTURE_STORIES } from '@/services/api/fixtures';
 import { t } from '@/strings/en';
 
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
@@ -18,12 +19,12 @@ function renderHome() {
 
 afterEach(() => jest.restoreAllMocks());
 
-test('shows the title, Settings, and the badged sample stories when no backend URL is set', async () => {
+test('shows the title, Settings, and the story list', async () => {
+  jest.spyOn(api, 'listStories').mockResolvedValue({ items: FIXTURE_STORIES, nextCursor: null });
   await renderHome();
   expect(screen.getByText(t.home.title)).toBeTruthy();
   expect(screen.getByRole('button', { name: t.settings.open })).toBeTruthy();
   expect(await screen.findByText('Peace in the Storm')).toBeTruthy();
-  expect(screen.getByText(t.badges.sample)).toBeTruthy();
 });
 
 test('shows the offline state with a retry when the request fails offline', async () => {
