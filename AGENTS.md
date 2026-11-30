@@ -1,41 +1,143 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# Versewood
 
-## Expo has changed — do not trust your training data
+Expo React Native app: **Versewood: Bible Stories** (working title, pending trademark/domain/store checks). A premium, ad-free interactive Christian storybook for iOS and Android. Tagline: **Step into the story of Scripture.** Children step through narrated, illustrated "Living Storybook Diorama" scenes, then read the original passage and reflect on it. A second pillar comes after the first story slice works: **Sermon Notes** for parents and teens (Reflect 13+), a Bible and church notes in one place (sermon title, typed notes, linked Scripture passages, cross-references) so nobody has to split-screen and copy verses across.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
-
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+This file is the project's memory: it holds every decision that is still true. Plans in `prompts/` are history. `prompts/00-product-brief.md` is the founding build brief: open it for product depth (competitors, story notes, launch gate). Where it and this file differ, this file wins.
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
-
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
+~~~bash
+npx expo install <package>  # ALWAYS use instead of npm install: resolves SDK-compatible versions (npm project: package-lock.json)
+npx expo start              # dev server
 npx expo lint               # lint
-npx tsc --noEmit            # typecheck
+npx tsc --noEmit            # type check
 npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
+npx eas-cli@latest <cmd>    # EAS builds, submits, and updates (use instead of bare `eas`)
+npm run generate:app-icon     # assets/brand/versewood-mark.svg → icon.png, logo-mark.png, favicon.png
+npm run generate:android-icon # logo-mark.png → android-adaptive-foreground.png (run after the one above)
+~~~
+
+## Expo
+
+- Expo ships breaking changes every SDK release, so don't trust memory. Before touching an Expo, EAS, or React Native API, check the `expo` major version in `package.json` (currently 58) and read `https://docs.expo.dev/versions/v<major>.0.0/`. For anything else, start from https://docs.expo.dev/llms.txt and follow its links. Don't assume the SDK numbers in the brief are installed.
+- Routes live in `src/app/`: every file is a screen and `_layout.tsx` files define navigators. Route files stay thin and render a screen from `src/features/<feature>/`. Keep components, hooks, and logic outside `src/app/`. No API routes (`+api.ts`): the separate `api-versewood` service is the only backend.
+- Source layout: `src/app/` (route shells), `src/components/ui/` (design-system primitives), `src/features/` (`stories`, `story-player`, `scripture`, `library`, `parents`), `src/engine/` (scene renderer, player state machine, audio controller), `src/services/api/` (backend client), `src/storage/` (SQLite), `src/schemas/` (Zod), `src/content/` (bundled stories and asset resolver), `src/theme/`. Business logic stays out of screens.
+- Planned routes: `(tabs)/index` Home (featured, resume, collections), `(tabs)/explore` (testament/theme catalogue), `(tabs)/library` (saved, progress, later downloads), `(tabs)/bible` (later; the first slice uses the per-story Scripture screen instead of an empty tab), `story/[storyId]/index` detail, `story/[storyId]/play` full-screen player, `story/[storyId]/scripture`, `story/[storyId]/reflect`, `parents/index` (later gated; first slice has basic accessibility/audio settings). The current `index`/`explore` screens and `src/components/*` are the create-expo-app template and get replaced.
+- `ios/` and `android/` are generated. Never create or edit them by hand; configure native behavior in `app.json` and config plugins.
+- Expo Go only includes its bundled native modules. After adding a library with native code (Rive, Skia), switch to a development build (`eas build --profile development`). The dev machine is Windows, so there is no iOS simulator: verify on web, an Android emulator, and the owner's phone.
+- Portrait UI; the scene viewport adapts (fixed logical aspect ratio, contain/letterbox) instead of forcing landscape. Respect safe areas, tablets, and orientation changes.
+
+## Who owns what
+
+Each tool has one job. Ask before moving a responsibility to a different tool.
+
+- **Backend:** `api-versewood`, a separate Node.js + Express service backed by **Supabase** (Postgres, Storage). It owns every privileged operation: API.Bible calls and keys, published story manifests, asset hosting, caching, quotas. Its `AGENTS.md` holds the same API contract as below; change both together. The app never calls API.Bible or the database directly and never holds a Supabase service-role key, provider key, or privileged token.
+- **Auth:** none in the first slice (no accounts, sync, or child identity; one anonymous local profile). This project does **not** use Clerk. If accounts arrive later (e.g. parent accounts), they are Supabase Auth issued through `api-versewood`, decided in their own plan.
+- **Remote data:** TanStack Query over the typed client in `src/services/api/` (`EXPO_PUBLIC_API_URL`; injectable fetch with timeout, abort, Zod parsing, typed errors). **Ephemeral player state:** Zustand. **Local data:** `expo-sqlite`. **Files/downloads:** `expo-file-system` + `expo-asset`. **Validation:** Zod schemas with matching TS types.
+- **Animation:** Reanimated for transforms, parallax, sway, fades and transitions. Lottie (`lottie-react-native`) for rain, sparkles, fire and one-shot effects. Rive only for genuinely interactive rigged characters, after a small spike proves the current React Native runtime works with the New Architecture and a dev build (named state inputs, static fallback). Skia only for a measured need (particles, shaders, lighting). No device tilt by default (no sensor permission).
+- **Audio:** `expo-audio`, separate channels for narration, ambience, optional music and SFX, with independent volumes and captions. Handle interruption, backgrounding, route changes, scene advance, replay, mute and disposal; pause/resume all channels together. No unexpected loud autoplay.
+- **Scripture:** API.Bible through the backend. BSB is the default candidate (WEB as approved alternative); never hardcode guessed Bible, passage or audio IDs. Others (NIrV/NLT/CEV) only with rights.
+- **Sermon Notes** (later pillar, its own plan): notes are typed by the person, never transcribed. A note is your own account of what you heard, so there is no live transcription, no microphone permission and no audio recording. Notes live on-device in SQLite (no sync until accounts exist). Linked passages and cross-references come through `api-versewood` (the cross-reference source and its license are decided in that plan); the note stores only references (USFM IDs), never copied Scripture text unless the translation's terms allow it.
+- **Device testing:** Argent (`@swmansion/argent`, local devDependency, telemetry off), set up by `argent init --local`: MCP config in `.mcp.json` (also `.cursor/`, `.vscode/`), rules in `.claude/rules/argent.md`, skills in `.claude/skills/` and `.agents/skills/` (`skills-lock.json`). Use it to drive the Android emulator and read Metro/JS state; follow its rules file.
+- **Analytics and crash reporting:** none. No third-party analytics/crash SDK without an explicit privacy review.
+- Install only what the current milestone needs.
+
+## Shared API contract (v1)
+
+Base URL `EXPO_PUBLIC_API_URL` (physical device: `http://192.168.x.x:3000`; Android emulator: `http://10.0.2.2:3000`; HTTPS in production). Successes are `{ "data": ... }`; errors are `{ "error": { "code": "STRING", "message": "Safe user-readable message", "requestId": "string" } }`. 400 bad input, 404 missing, 429 quota/rate limit, 502 upstream failure, 503 unavailable; honor `Retry-After`. Don't retry 4xx except a bounded 429. Public routes need no child identity. Never block a bundled story because the network is offline.
+
+| Method/path | Response data |
+|---|---|
+| GET /health | `{status:"ok"}` |
+| GET /v1/stories?limit=20&cursor=... | `{items:StorySummary[],nextCursor:string\|null}` |
+| GET /v1/stories/:storyId | `StoryManifest` (published only) |
+| GET /v1/scripture/translations | `{items:Translation[]}` |
+| GET /v1/scripture/passages/:passageId?translation=BSB | `ScripturePassage` |
+| GET /v1/scripture/audio/:chapterId?translation=BSB | `ScriptureAudio` (later, feature gated) |
+
+```ts
+type Mode = 'discover' | 'explore' | 'reflect';
+type Asset = { id:string; kind:'image'|'lottie'|'rive'|'audio'; url:string; sha256:string; bytes:number; mime:string };
+type StorySummary = { id:string; title:string; description:string; testament:'old'|'new'; reference:string; coverAsset:Asset; themes:string[]; estimatedMinutes:number; modes:Mode[]; contentVersion:number };
+type Rect = { x:number;y:number;width:number;height:number }; // normalized 0..1, fits within scene
+type Layer = Rect & { id:string;assetId:string;zIndex:number;animation?:'none'|'sway'|'float'|'fade'|'pulse';loop?:boolean }; // ids unique per scene
+type Hotspot = Rect & { id:string;label:string;action:{type:'play-animation';layerId:string}|{type:'play-audio';assetId:string}|{type:'reveal-text';text:string}|{type:'next-scene'} };
+type SceneVariant = { text:string;narrationAssetId?:string;captions?:{startMs:number;endMs:number;text:string}[] };
+type Scene = { id:string; title:string; passageIds:string[]; layers:Layer[]; hotspots:Hotspot[]; ambientAssetId?:string; variants:Partial<Record<Mode,SceneVariant>> };
+type StoryManifest = StorySummary & { schemaVersion:1;aspectRatio:number;assets:Asset[];passageIds:string[];scenes:Scene[];reflectionQuestions:Partial<Record<Mode,string[]>>;memoryVerseId?:string;relatedStoryIds:string[] };
+type Translation = { code:string;name:string;copyright:string;audioAvailable:boolean };
+type ScripturePassage = { translation:string;passageId:string;reference:string;copyright:string;attributionUrl:string;verses:{id:string;text:string}[];cacheExpiresAt:string|null };
+type ScriptureAudio = { translation:string;chapterId:string;resourceUrl:string;expiresAt:string|null;timecodes:{verseId:string;startMs:number;endMs:number}[];copyright:string;downloadAllowed:boolean };
 ```
 
-Run lint and typecheck before declaring any task done.
-
-## Navigation & Routing
-
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
-
-## Building with EAS
-
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+- IDs are stable lowercase story slugs and USFM-style passage IDs (`MRK.4.35-MRK.4.41`). Assets are referenced by ID and the cover asset is in `assets`. `schemaVersion` is the contract version; `contentVersion` increases per story. Timestamps are ISO UTC. Reject malformed data; URLs are HTTPS in production.
+- `cacheExpiresAt: null` means don't persist or reuse beyond the current view. Scripture queries default to no persistence and no reuse across view sessions; obey expiry and purge stale entries. No client storage of upstream audio unless `downloadAllowed` and approved policy. Audio timecodes may be empty (fall back to plain playback). Offline Scripture shows the reference and a clear unavailable message, never fabricated text.
 
 ## Rules
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- **Scripture is never altered.** Show original wording, verse order, translation, reference and the provider's copyright/attribution. Original retellings are clearly labeled as retellings, separate from Scripture. Never silently fake production Scripture: fixtures are marked as fixtures.
+- **Biblical fidelity:** interactions reveal events, they never change biblical outcomes (a child does not perform Jesus' miracle). Don't equate faith with never feeling afraid or promise hardship disappears. Every story gets pastoral/educator review before release.
+- **Children's privacy** (UK Children's Code, UK GDPR, Apple Kids Category, Google Families, COPPA where applicable): no accounts, ads, tracking, child telemetry, exact birth dates, persistent device IDs or unnecessary permissions. Nothing about progress or profiles leaves the device. Offer reset/delete local data. External links and purchases sit behind a parental gate (which is not legal consent).
+- **No manipulation:** no streaks, countdowns, or rewards tied to faith. Payments are deferred; never paywall core Scripture access.
+- **Age modes:** the data model supports Discover (4–7), Explore (8–12), Reflect (13+); Explore ships first. Never label one mode as another: fall back explicitly to an available mode.
+- **Remote content is data, never code.** No script/eval or arbitrary action names from manifests. Downloads verify byte limits, SHA-256, MIME, an HTTPS allowlisted origin and disk space; write to temp files and promote atomically; the old version stays usable until the new one is complete. Never cache licensed Scripture inside a story package unless approved.
+- **Assets:** original, licensed art and audio only; never copy competitor artwork or distinctive layouts. Placeholders are marked as prototype. Record provenance, license, source, creator and attribution in the asset registry. Human narration preferred; synthetic voice only for prototypes or explicitly approved releases.
+- Secrets never reach the app bundle. Only `EXPO_PUBLIC_API_URL` lives in this app's env. Never commit `.env`. Keep variable names, without values, in `.env.example`.
+- Ask before adding a dependency or service, changing the API contract, or deleting data. Prefer Expo modules over third-party libraries.
+- Whenever you need input from the user, ask through your tool's built-in question panel so they pick from options instead of typing. Give two to four clear options with the recommended one first. Fall back to plain text only if no such panel exists.
+
+## Engine and local data
+
+- Data-driven `SceneRenderer`, `AnimationLayer`, `HotspotLayer`, `AudioController`, `SceneController`. Player state machine: loading → ready → playing/paused → transitioning → completed, plus a recoverable error. Navigate scenes by stable ID, prevent double-advance, clean up audio and animation on unmount. Explicit next/back controls independent of hotspots, and accessible alternatives to every gesture. A failed optional animation falls back to still art and never traps the player.
+- Scenes use 4–6 depth layers of transparent images with normalized coordinates and explicit z order; art and hotspots share one transform. Preload only the next scene, release the previous one, bound decoded image sizes, cancel obsolete loads.
+- SQLite migrations are versioned and transactional: `local_profiles(id, display_label?, mode)`, `story_progress(profile_id, story_id, content_version, scene_id, completed, updated_at)`, `bookmarks(profile_id, story_id)`, `settings(key, value)`, `downloads(story_id, content_version, status, manifest_path, bytes)`, `downloaded_assets(hash, path, bytes)`. Progress saves at scene boundaries; a manifest update resumes by scene ID, restarting safely if the scene was removed.
+- The first story is bundled with the same schema, through an asset resolver mapping asset IDs to static `require`s.
+
+## How we build features
+
+For a new feature or a change across several files. Small fixes and questions skip this.
+
+1. **Understand.** Read the code involved. Open an earlier plan only if this feature builds directly on it (pick by file name); open `prompts/00-product-brief.md` for product detail. Read the current docs pages for the APIs you'll use, and load a matching skill if one exists (e.g. the Expo, Expo Router, animation, data-fetching or design-system skills). Don't write version-specific APIs from memory.
+2. **Ask.** If a real decision is unclear (scope, visible behavior, data shape), ask in the question panel, batching questions into one round and following up only if the answers raise new ones. Pick defaults for the rest and list them. If a decision in this file looks wrong, raise it instead of changing it.
+3. **Plan.** Copy `prompts/TEMPLATE.md` to `prompts/NN-feature-name.md` (next number) and fill it in. The plan must be self-contained, so a fresh session can build it from this file plus the plan alone. Backend work belongs in `api-versewood`; if a feature needs it, say what that repo must provide.
+4. **IMPORTANT: stop and wait.** Write no app code until the user approves the plan. Ask for approval in the question panel (approve, or request changes). If they request changes, update the plan and ask again. On approval, set `Status: approved`.
+5. **Build** step by step, checking each one. If a step turns out wrong, stop and explain instead of redesigning.
+6. **Close out.**
+   - Run the plan's Verification and give the report described under Reporting.
+   - Add a short `## Result` to the plan and set `Status: done`.
+   - Update this file: put each lasting decision in the section it belongs to. Replace or remove rules that are no longer true instead of appending. Keep this file under 150 lines.
+
+## Building from designs
+
+Designs are attached in the chat. Screens must match them exactly: layout, spacing, sizes, colors, type, radii, icons, and copy.
+
+- Icons, fonts, and brand images come from `assets/` or the chosen icon library, never recreated from a screenshot. If an asset is missing, use a marked placeholder and list it.
+- Map every color, font, spacing value, and radius to a design-system token. List values with no token in the plan as proposed new tokens instead of hardcoding them.
+- UI plans describe the design (elements, states, tokens, assets) well enough to build without the image. If building in a new session, ask for the design to be attached again.
+- After building, open the screen on web (`npx expo start --web`, then the route at `http://127.0.0.1:8081/<route>`, framed to phone width), screenshot it, and compare it with the design. List every difference, fix, and repeat. Then the user checks it on their phone. Report which values were estimated from an image.
+
+## Design system
+
+- Brand is **Versewood**. Visual style: Living Storybook Dioramas (layered paper-cut and textured gouache, depth, warm light, restrained movement, historically informed settings, consistent characters). Not stock animation or a video app.
+- Semantic tokens: `forest` #172F28, `olive` #294D40, `gold` #F4DFAB, `parchment` #FAF5E9, `clay` #B76A3E; storm teal/navy are scene-specific accents. Never gold for small text on parchment. Verify contrast, font scaling and light/dark readability. Tokens are defined once in `src/theme/` (to be created by the design-system plan).
+- Editorial serif headings with a readable sans body, appropriately licensed, with native fallback. Generous spacing, rounded cards, subtle textures, clear buttons. Touch targets at least 44pt (iOS) / 48dp (Android). Support screen readers, large text, and system reduced motion (reduced motion removes rocking and particles, uses stills and fades; never flash lightning).
+- All UI strings are centralized and localization-ready; ship English only.
+- App icon: a gold leaf growing from an open book on forest, from `assets/brand/versewood-mark.svg` (drawn in forest ink; the scripts swap in gold). `npm run generate:app-icon` writes `icon.png` (flattened, no alpha, for iOS), `logo-mark.png` and `favicon.png`; then `npm run generate:android-icon` scales the mark to 80% so the book's corners stay inside Android's 66dp safe circle (`android-adaptive-foreground.png`, also the monochrome icon). Keep the script `BACKGROUND` equal to `android.adaptiveIcon.backgroundColor`. The splash is still the template's; restyle it with the design-system plan.
+
+## Reporting
+
+End every piece of work that changes code (features and fixes, not answers to questions) with this report. Use these headings in this order, and leave out any section that would be empty.
+
+- **Done:** one line on the outcome, then the files changed and what changed in each.
+- **Verified:** each check with ✅ or ❌ and its evidence (command output, screenshot). List what wasn't checked as ❌ with the reason. Never mark something ✅ without running it.
+- **You need to:** numbered actions only the user can take, such as keys, backend changes in `api-versewood`, dashboard settings, or assets to provide.
+- **Test it yourself:** numbered steps to reproduce the result from a fresh start, ending with `Expected:` and what the user should see.
+- **Notes:** defaults picked, trade-offs, and anything left for later.
+
+## Checks
+
+- Lint and type check pass before any task is called done. Run existing test scripts too; never claim release readiness without device tests.
+- Screens that load data handle loading, error, empty, offline, timeout, 429 and 503 states.
+- Tests cover schema validation, hotspot geometry, player state, progress migrations, expiry handling and audio cleanup; API fixtures stay in step with the contract.
+- Player work is checked with reduced motion, a screen reader, large text, no network, and background/resume, on a small phone and a tablet where possible.

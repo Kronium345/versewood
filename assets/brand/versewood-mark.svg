@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Versewood app mark: a leaf growing from the spine of an open book (the story growing out of Scripture).
+       Drawn in ink (#172F28); the scripts swap it for gold on the forest icon.
+       The leaf's vein is a cut-out, so the icon background shows through it. -->
+  <path
+    fill="#172F28"
+    fill-rule="evenodd"
+    d="M512 196 C628 276 652 404 526 512 L526 700 L498 700 L498 512 C372 404 396 276 512 196 Z
+       M505 268 L519 268 L519 470 L505 470 Z"
+  />
+  <path
+    fill="#172F28"
+    d="M496 652 C430 606 326 588 232 600 L232 772 C326 762 430 778 496 826 Z
+       M528 652 C594 606 698 588 792 600 L792 772 C698 762 594 778 528 826 Z"
+  />
+</svg>
