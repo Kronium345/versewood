@@ -1,7 +1,9 @@
-import { BookOpen, Play } from 'lucide-react-native';
+import { Bell, BookOpen, Play } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { AppText, Badge, Button, Card, EmptyState, ErrorState, Icon, Screen } from '@/components/ui';
+import { toast } from '@/components/ui/toast';
+import { showBanner } from '@/lib/notifications/banner';
 import { t } from '@/strings/en';
 import { semanticColors, tw, useTheme, type SemanticColor, type TextVariant } from '@/theme';
 
@@ -75,6 +77,16 @@ export function DesignSystemScreen() {
             </View>
           </View>
         </Card>
+      </Section>
+
+      <Section title="Feedback">
+        <Button
+          label="Show banner"
+          icon={Bell}
+          variant="secondary"
+          onPress={() => showBanner({ title: 'Story time', message: 'A new adventure is waiting whenever you are ready.', icon: BookOpen })}
+        />
+        <Button label="Show toast" variant="secondary" onPress={() => toast.info('Saved to your Library', 'Peace in the Storm')} />
       </Section>
 
       <Section title="States">

@@ -7,6 +7,8 @@ import { useResetLocalData } from '@/storage/queries';
 import { t } from '@/strings/en';
 import { tw } from '@/theme';
 
+import { StoryTimeSettings } from './story-time-settings';
+
 function Section({ title, body, children }: { title: string; body: string; children?: React.ReactNode }) {
   return (
     <Card>
@@ -37,6 +39,9 @@ export function SettingsScreen() {
 
   return (
     <Screen edges={['bottom']}>
+      <Section title={t.reminders.heading} body={t.reminders.description}>
+        <StoryTimeSettings />
+      </Section>
       <Section title={t.settings.audioHeading} body={t.settings.audioPlaceholder} />
       <Section title={t.settings.accessibilityHeading} body={t.settings.accessibilityPlaceholder} />
       <Section title={t.settings.dataHeading} body={t.settings.dataBody}>

@@ -58,6 +58,21 @@ export const t = {
     resetDone: 'Local data was reset.',
     cancel: 'Cancel',
   },
+  reminders: {
+    // No pressure, no streaks, nothing about the child (AGENTS.md).
+    title: 'Story time',
+    body: "A new adventure is waiting whenever you're ready.",
+    channelName: 'Story time reminder',
+    heading: 'Story time reminder',
+    description: 'A gentle daily reminder at a time you choose. It stays on this device.',
+    toggle: 'Daily story time reminder',
+    timeLabel: 'Reminder time',
+    deniedTitle: 'Notifications are turned off',
+    deniedBody: 'Allow notifications for Versewood in your device settings to get the reminder.',
+    openSettings: 'Open settings',
+    unsupported: 'Reminders work in the iOS and Android app.',
+    at: (time: string) => `Reminder at ${time}`,
+  },
   badges: {
     sample: 'Sample data',
     retelling: 'Retelling',

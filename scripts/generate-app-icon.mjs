@@ -4,6 +4,7 @@
  *   assets/images/logo-mark.png  1024×1024 transparent mark, source for the Android adaptive
  *                                foreground and the monochrome (themed) icon
  *   assets/images/favicon.png    48×48 web favicon
+ *   assets/images/notification-icon.png  96×96 white mark for Android notifications
  *
  * Then run scripts/generate-android-adaptive-foreground.mjs.
  *
@@ -43,4 +44,8 @@ const icon = await sharp({
 await sharp(icon).toFile(join(root, 'assets/images/icon.png'));
 await sharp(icon).resize(48, 48).png().toFile(join(root, 'assets/images/favicon.png'));
 
-console.log('Wrote assets/images/icon.png, logo-mark.png and favicon.png');
+// Android notification icon (expo-notifications plugin): 96×96, all white on transparent.
+const whiteMark = Buffer.from(readFileSync(markSvg, 'utf8').replaceAll(INK, '#FFFFFF'));
+await sharp(whiteMark, { density: 300 }).resize(96, 96).png().toFile(join(root, 'assets/images/notification-icon.png'));
+
+console.log('Wrote assets/images/icon.png, logo-mark.png, favicon.png and notification-icon.png');

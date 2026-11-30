@@ -5,10 +5,14 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { ReminderSync } from '@/components/reminder-sync';
+import { DynamicNotificationsHost } from '@/components/dynamic-notifications-host';
+import { ToastHost } from '@/components/ui/toast';
 import { createQueryClient } from '@/services/api';
 import { t } from '@/strings/en';
-import { fonts, useTheme } from '@/theme';
+import { fonts, tw, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -28,7 +32,10 @@ export default function RootLayout() {
   if (!fontsReady && Platform.OS !== 'web') return null;
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <GestureHandlerRootView style={tw`flex-1`}>
+      <QueryClientProvider client={queryClient}>
+        <DynamicNotificationsHost>
+          <ReminderSync />
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
@@ -48,6 +55,9 @@ export default function RootLayout() {
         <Stack.Screen name="settings" options={{ title: t.settings.title }} />
         <Stack.Screen name="design-system" options={{ title: t.designSystem.title }} />
       </Stack>
-    </QueryClientProvider>
+        </DynamicNotificationsHost>
+        <ToastHost />
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
