@@ -73,6 +73,39 @@ export const t = {
     unsupported: 'Reminders work in the iOS and Android app.',
     at: (time: string) => `Reminder at ${time}`,
   },
+  support: {
+    title: 'Versewood support',
+    intro: 'Versewood is an ad-free, illustrated Bible storybook for families. If something is not working, or you have a question, we are happy to help.',
+    contactHeading: 'Contact us',
+    contactBody: 'Email us and we will reply as soon as we can, usually within two working days.',
+    email: (address: string) => `Email ${address}`,
+    faqHeading: 'Common questions',
+    faq: [
+      {
+        q: 'Do I need an account?',
+        a: 'No. Versewood has no accounts or sign-in. Open the app and choose a story.',
+      },
+      {
+        q: 'Where is my child’s progress saved?',
+        a: 'Only on your device. Saved stories, progress and settings never leave it. To delete them, open Settings (the gear on Home) and choose Reset local data.',
+      },
+      {
+        q: 'How do I turn the story time reminder on or off?',
+        a: 'Open Settings and use the Daily story time reminder switch. It is off until you turn it on. If reminders do not arrive, check that notifications are allowed for Versewood in your device settings.',
+      },
+      {
+        q: 'Stories or Bible passages will not load.',
+        a: 'Stories and Scripture need an internet connection. Check your connection and tap Try again. Bible text is always shown exactly as published, so when it cannot load we say so rather than show anything else.',
+      },
+      {
+        q: 'Is Versewood safe for children?',
+        a: 'Versewood has no ads, chat, tracking or in-app purchases, and it does not collect personal information. Stories are original retellings, clearly labelled, and each links to the Bible passage it comes from.',
+      },
+    ],
+    privacyHeading: 'Privacy',
+    privacyBody: 'Read how Versewood handles data in our privacy policy.',
+    privacyLink: 'Read the privacy policy',
+  },
   badges: {
     sample: 'Sample data',
     retelling: 'Retelling',

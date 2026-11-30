@@ -8,19 +8,20 @@ An ad-free interactive Christian storybook for iOS and Android (Expo + React Nat
 
 ```bash
 npm install
-cp .env.example .env.local   # then set EXPO_PUBLIC_API_URL (or leave it empty)
-npx expo start               # dev server; on a low-memory PC add --max-workers 1
+npx expo start --max-workers 1   # dev server (one worker: low-memory PC)
 ```
 
-`EXPO_PUBLIC_API_URL` is the base URL of the separate **api-versewood** backend
-(Node.js + Express + Supabase). It is the only variable this app reads; no secrets live here.
+The app talks to the separate **api-versewood** backend (Node.js + Express + Supabase) and
+picks the URL the way oq-agile-athletes does (`src/services/api/config.ts`):
 
-| Where the app runs | Value |
+| How the app runs | Backend |
 |---|---|
-| Phone on the same Wi-Fi | `http://192.168.x.x:3000` (your computer's LAN IP) |
-| Android emulator | `http://10.0.2.2:3000` |
-| Production | `https://…` (HTTPS only) |
-| Empty | Sample fixture stories, marked "Sample data". Scripture shows as unavailable, never faked. |
+| `npx expo start` (loads `.env.development`) | `http://localhost:3000`: run api-versewood `npm run dev`. The app swaps `localhost` for `10.0.2.2` on the Android emulator and for your PC's LAN IP on a phone. |
+| Export or release build (`.env.production`, or the built-in default) | `https://api-versewood.onrender.com` |
+| `EXPO_PUBLIC_API_URL=fixtures` | Sample stories marked "Sample data", no backend. Scripture shows as unavailable, never faked. |
+
+`.env.development` and `.env.production` are gitignored and optional. `EXPO_PUBLIC_API_URL` is
+the only variable this app reads; no secrets live here.
 
 ## Commands
 
@@ -32,6 +33,8 @@ npm test                    # Jest (jest-expo), one process at a time
 npx expo-doctor             # dependency and config check
 npm run generate:app-icon && npm run generate:android-icon   # icons from assets/brand/versewood-mark.svg
 npm run generate:splash     # splash image from the same mark
+npx eas-cli@latest build --profile development --platform android   # dev build (arm64 phones)
+npx eas-cli@latest metadata:push   # App Store listing from store.config.json (gitignored)
 ```
 
 ## Project layout

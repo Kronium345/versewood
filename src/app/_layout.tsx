@@ -54,6 +54,7 @@ export default function RootLayout() {
         <Stack.Screen name="story/[storyId]/reflect" options={{ title: t.story.reflectTitle }} />
         <Stack.Screen name="settings" options={{ title: t.settings.title }} />
         <Stack.Screen name="design-system" options={{ title: t.designSystem.title }} />
+        <Stack.Screen name="support" options={{ headerShown: false, title: t.support.title }} />
       </Stack>
         </DynamicNotificationsHost>
         <ToastHost />
