@@ -1,4 +1,5 @@
-import { Trash2 } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { Trash2, UserRound } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { AppText, Button, Card, Screen } from '@/components/ui';
@@ -39,6 +40,11 @@ export function SettingsScreen() {
 
   return (
     <Screen edges={['bottom']}>
+      <Section title={t.account.open} body={t.account.settingsBody}>
+        <View style={tw`mt-2`}>
+          <Button label={t.account.open} icon={UserRound} variant="secondary" onPress={() => router.push('/account')} />
+        </View>
+      </Section>
       <Section title={t.reminders.heading} body={t.reminders.description}>
         <StoryTimeSettings />
       </Section>

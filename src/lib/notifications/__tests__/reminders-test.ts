@@ -2,7 +2,7 @@ import { SchedulableTriggerInputTypes } from 'expo-notifications';
 
 import { t } from '@/strings/en';
 
-import { DEFAULT_PREFS, KIND, cancelStoryTime, scheduleStoryTime, type Scheduler } from '../reminders';
+import { DEFAULT_PREFS, KIND, cancelStoryTime, permissionState, scheduleStoryTime, type Scheduler } from '../reminders';
 
 function fakeScheduler(existing: { identifier: string; kind?: string }[] = []) {
   const scheduled = existing.map(({ identifier, kind }) => ({ identifier, content: { data: kind ? { kind } : {} } }));
@@ -67,4 +67,14 @@ test('an out-of-range time falls back to the default', async () => {
 
 test('reminder copy never uses pressure or streak language', () => {
   expect(`${t.reminders.title} ${t.reminders.body}`).not.toMatch(/streak|don't miss|hurry|last chance|lose/i);
+});
+
+describe('permissionState', () => {
+  test('Android 13+ "denied but can ask again" means not asked yet', async () => {
+    await expect(permissionState(async () => ({ status: 'denied', canAskAgain: true }))).resolves.toBe('undetermined');
+  });
+
+  test('denied with no way to ask again is really turned off', async () => {
+    await expect(permissionState(async () => ({ status: 'denied', canAskAgain: false }))).resolves.toBe('denied');
+  });
 });

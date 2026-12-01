@@ -8,6 +8,7 @@ import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ReminderSync } from '@/components/reminder-sync';
+import { AuthProvider } from '@/features/account/auth-provider';
 import { DynamicNotificationsHost } from '@/components/dynamic-notifications-host';
 import { ToastHost } from '@/components/ui/toast';
 import { createQueryClient } from '@/services/api';
@@ -34,6 +35,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={tw`flex-1`}>
       <QueryClientProvider client={queryClient}>
+        <AuthProvider>
         <DynamicNotificationsHost>
           <ReminderSync />
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
@@ -53,11 +55,14 @@ export default function RootLayout() {
         <Stack.Screen name="story/[storyId]/scripture" options={{ title: t.story.scriptureTitle }} />
         <Stack.Screen name="story/[storyId]/reflect" options={{ title: t.story.reflectTitle }} />
         <Stack.Screen name="settings" options={{ title: t.settings.title }} />
+        <Stack.Screen name="account" options={{ title: t.account.title }} />
         <Stack.Screen name="design-system" options={{ title: t.designSystem.title }} />
         <Stack.Screen name="support" options={{ headerShown: false, title: t.support.title }} />
+        <Stack.Screen name="delete-account" options={{ headerShown: false, title: t.deleteAccountPage.title }} />
       </Stack>
         </DynamicNotificationsHost>
         <ToastHost />
+        </AuthProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
   );

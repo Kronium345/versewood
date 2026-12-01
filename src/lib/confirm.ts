@@ -27,3 +27,40 @@ export function confirmAction({
     );
   });
 }
+
+/**
+ * A choice between actions (plus Cancel), e.g. sign out and keep or remove device data.
+ * Resolves with the chosen key, or null when cancelled. Native only: on web it resolves the
+ * first option after a plain confirm (accounts don't run on web).
+ */
+export function chooseAction<K extends string>({
+  title,
+  message,
+  options,
+  cancelLabel,
+}: {
+  title: string;
+  message: string;
+  options: { key: K; label: string; destructive?: boolean }[];
+  cancelLabel: string;
+}): Promise<K | null> {
+  if (Platform.OS === 'web') {
+    const ok = typeof window !== 'undefined' && window.confirm(`${title}\n\n${message}`);
+    return Promise.resolve(ok ? options[0].key : null);
+  }
+  return new Promise((resolve) => {
+    Alert.alert(
+      title,
+      message,
+      [
+        ...options.map((o) => ({
+          text: o.label,
+          style: o.destructive ? ('destructive' as const) : ('default' as const),
+          onPress: () => resolve(o.key),
+        })),
+        { text: cancelLabel, style: 'cancel' as const, onPress: () => resolve(null) },
+      ],
+      { cancelable: true, onDismiss: () => resolve(null) },
+    );
+  });
+}

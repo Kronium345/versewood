@@ -23,6 +23,8 @@ export type VersewoodApi = {
   getStory(storyId: string, options?: Signal): Promise<StoryManifest>;
   listTranslations(options?: Signal): Promise<Translation[]>;
   getPassage(passageId: string, translation: string, options?: Signal): Promise<ScripturePassage>;
+  /** DELETE /v1/account: removes the parent's synced data and their Supabase Auth user. */
+  deleteAccount(accessToken: string): Promise<void>;
 };
 
 export function createHttpApi(client: ApiClient): VersewoodApi {
@@ -44,5 +46,6 @@ export function createHttpApi(client: ApiClient): VersewoodApi {
         scripturePassageSchema,
         options,
       ),
+    deleteAccount: (accessToken) => client.delete('/v1/account', { accessToken }),
   };
 }

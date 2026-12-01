@@ -127,3 +127,44 @@ test('parseRetryAfter handles seconds and HTTP dates', () => {
   expect(parseRetryAfter('soon')).toBeUndefined();
   expect(parseRetryAfter(null)).toBeUndefined();
 });
+
+describe('authenticated requests', () => {
+  const headersOf = (init?: RequestInit) => init?.headers as Record<string, string>;
+
+  test('DELETE sends the bearer token and accepts 204 No Content', async () => {
+    const fetch = jest.fn<Promise<Response>, Parameters<FetchLike>>(async () => new Response(null, { status: 204 }));
+    await createApiClient({ baseUrl: 'https://api.example.org', fetch }).delete('/v1/account', { accessToken: 'tok' });
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toBe('https://api.example.org/v1/account');
+    expect(init?.method).toBe('DELETE');
+    expect(headersOf(init).Authorization).toBe('Bearer tok');
+  });
+
+  test('GET without a token sends no Authorization header', async () => {
+    const fetch = jest.fn<Promise<Response>, Parameters<FetchLike>>(
+      async () => new Response(JSON.stringify({ data: { status: 'ok' } }), { status: 200 }),
+    );
+    await createApiClient({ baseUrl: 'https://api.example.org', fetch }).get('/health', schema);
+    expect(headersOf(fetch.mock.calls[0][1]).Authorization).toBeUndefined();
+  });
+
+  test('PUT sends a JSON body', async () => {
+    const fetch = jest.fn<Promise<Response>, Parameters<FetchLike>>(async () => new Response(null, { status: 204 }));
+    await createApiClient({ baseUrl: 'https://api.example.org', fetch }).put('/v1/me/bookmarks/x', null, {
+      accessToken: 't',
+      json: { a: 1 },
+    });
+    const init = fetch.mock.calls[0][1];
+    expect(init?.body).toBe('{"a":1}');
+    expect(headersOf(init)['Content-Type']).toBe('application/json');
+  });
+
+  test('a 401 becomes an http ApiError with the UNAUTHENTICATED code', async () => {
+    const client = createApiClient({
+      baseUrl: 'https://api.example.org',
+      fetch: respond(401, { error: { code: 'UNAUTHENTICATED', message: 'Please sign in again.', requestId: 'r' } }),
+    });
+    const error = await failure(client.delete('/v1/account', { accessToken: 'expired' }));
+    expect(error).toMatchObject({ kind: 'http', status: 401, code: 'UNAUTHENTICATED' });
+  });
+});

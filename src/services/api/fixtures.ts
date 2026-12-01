@@ -79,5 +79,8 @@ export function createFixtureApi(): VersewoodApi {
       warnOnce();
       throw unavailable();
     },
+    async deleteAccount() {
+      throw new ApiError({ kind: 'http', status: 503, code: 'ACCOUNTS_UNAVAILABLE', requestId: 'fixture', message: t.errors.unavailableBody });
+    },
   };
 }

@@ -74,9 +74,17 @@ export async function savePrefs(prefs: StoryTimePrefs) {
 
 export type PermissionState = 'granted' | 'denied' | 'undetermined' | 'unsupported';
 
-export async function permissionState(): Promise<PermissionState> {
+/**
+ * `denied` only when the system will no longer show the prompt. Android 13+ reports
+ * `denied` before the app has ever asked (with `canAskAgain: true`), which is really
+ * "not asked yet", so the Settings screen must not say notifications are turned off then.
+ */
+export async function permissionState(
+  getPermissions: () => Promise<{ status: string; canAskAgain: boolean }> = Notifications.getPermissionsAsync,
+): Promise<PermissionState> {
   if (!supported) return 'unsupported';
-  const { status } = await Notifications.getPermissionsAsync();
+  const { status, canAskAgain } = await getPermissions();
+  if (status === 'denied' && canAskAgain) return 'undetermined';
   return status as PermissionState;
 }
 

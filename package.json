@@ -7,6 +7,7 @@
     "@expo-google-fonts/fraunces": "^0.4.1",
     "@expo/ui": "~58.0.30",
     "@shopify/react-native-skia": "2.14.0",
+    "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.4",
     "expo": "~58.1.0",
     "expo-blur": "~58.0.6",

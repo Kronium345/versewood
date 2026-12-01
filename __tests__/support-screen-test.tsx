@@ -15,9 +15,9 @@ test('shows the contact email, every FAQ and the privacy policy link', async () 
 
   for (const item of t.support.faq) expect(screen.getByText(item.q)).toBeTruthy();
 
-  fireEvent.press(screen.getByRole('button', { name: t.support.email(SUPPORT_EMAIL) }));
+  await fireEvent.press(screen.getByRole('button', { name: t.support.email(SUPPORT_EMAIL) }));
   expect(open).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^mailto:${SUPPORT_EMAIL}`)));
 
-  fireEvent.press(screen.getByRole('button', { name: t.support.privacyLink }));
+  await fireEvent.press(screen.getByRole('button', { name: t.support.privacyLink }));
   expect(open).toHaveBeenCalledWith(PRIVACY_POLICY_URL);
 });
