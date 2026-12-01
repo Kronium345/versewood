@@ -14,6 +14,10 @@ import { t } from '@/strings/en';
 import { tw, useTheme } from '@/theme';
 
 import { useAuth } from './auth-provider';
+import { SignInCancelled } from './provider-sign-in';
+import { SocialAuthButtons } from './social-auth-buttons';
+import { useAppleSignIn } from './use-apple-sign-in';
+import { useGoogleSignIn } from './use-google-sign-in';
 import { CODE_LENGTH, RESEND_SECONDS, authErrorMessage, isValidEmail, normalizeCode, normalizeEmail, sendCode, verifyCode } from './email-code';
 
 /** Counts down to zero once per second (for "send a new code"). */
@@ -126,6 +130,28 @@ function EmailCodeSignIn() {
   );
 }
 
+/** Apple and Google (prompts/03 step 4). Cancelling the system sheet is silent. */
+function SocialSignIn() {
+  const apple = useAppleSignIn();
+  const google = useGoogleSignIn();
+
+  const run = (signIn: () => Promise<void>) => async () => {
+    try {
+      await signIn();
+      toast.success(t.account.signedIn);
+    } catch (error) {
+      if (!(error instanceof SignInCancelled)) toast.error(t.account.providerFailed);
+    }
+  };
+
+  return (
+    <SocialAuthButtons
+      apple={{ available: apple.isAvailable, loading: apple.isSigningIn, onPress: run(apple.signIn) }}
+      google={{ available: google.isAvailable, loading: google.isSigningIn, onPress: run(google.signIn) }}
+    />
+  );
+}
+
 function SignedIn({ email }: { email: string | null }) {
   const { signOut, accessToken } = useAuth();
   const reset = useResetLocalData();
@@ -215,7 +241,16 @@ export function AccountScreen() {
           <AppText variant="body" tone="muted">
             {t.account.intro}
           </AppText>
-          <Card>{status === 'signed-in' ? <SignedIn email={email} /> : <EmailCodeSignIn />}</Card>
+          <Card>
+            {status === 'signed-in' ? (
+              <SignedIn email={email} />
+            ) : (
+              <View style={tw`gap-5`}>
+                <EmailCodeSignIn />
+                <SocialSignIn />
+              </View>
+            )}
+          </Card>
         </>
       )}
     </Screen>

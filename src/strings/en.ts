@@ -103,6 +103,10 @@ export const t = {
     removeData: 'Remove from this device',
     signedOut: 'Signed out',
     signedIn: 'Signed in',
+    or: 'or',
+    continueWithApple: 'Continue with Apple',
+    continueWithGoogle: 'Continue with Google',
+    providerFailed: 'Sign-in did not work. Please try again, or use the email code.',
     deleteAccount: 'Delete account',
     deleteTitle: 'Delete your Versewood account?',
     deleteBody:

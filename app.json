@@ -11,7 +11,8 @@
       "bundleIdentifier": "com.kronium.Versewood",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -45,7 +46,9 @@
           "enableRemoteNotifications": false
         }
       ],
-      "./plugins/with-gradle-memory-limits"
+      "./plugins/with-gradle-memory-limits",
+      "expo-apple-authentication",
+      "./plugins/with-google-sign-in-ios-scheme"
     ],
     "experiments": {
       "typedRoutes": true,
