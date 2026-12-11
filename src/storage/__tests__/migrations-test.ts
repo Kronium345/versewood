@@ -28,10 +28,10 @@ function fakeDb(startVersion = 0, failOn?: string) {
   return { db, log, version: () => version };
 }
 
-test('a fresh database runs migration 1 and ends at version 1', async () => {
+test('a fresh database runs every migration and ends at the latest version', async () => {
   const fake = fakeDb();
-  await expect(migrate(fake.db)).resolves.toBe(1);
-  expect(fake.version()).toBe(1);
+  await expect(migrate(fake.db)).resolves.toBe(2);
+  expect(fake.version()).toBe(2);
   expect(fake.log[0]).toBe('CREATE TABLE local_profiles (');
 });
 
@@ -46,21 +46,27 @@ test('migration 1 creates the six tables and the anonymous profile', () => {
 });
 
 test('re-running on an up-to-date database does nothing', async () => {
-  const fake = fakeDb(1);
+  const fake = fakeDb(2);
   await migrate(fake.db);
   expect(fake.log).toEqual([]);
 });
 
 test('applies only newer migrations, in order', async () => {
   const fake = fakeDb(1);
-  const extra: Migration[] = [...MIGRATIONS, { version: 3, sql: 'SELECT 3;' }, { version: 2, sql: 'SELECT 2;' }];
-  await expect(migrate(fake.db, extra)).resolves.toBe(3);
+  const list: Migration[] = [{ version: 1, sql: 'SELECT 1;' }, { version: 3, sql: 'SELECT 3;' }, { version: 2, sql: 'SELECT 2;' }];
+  await expect(migrate(fake.db, list)).resolves.toBe(3);
   expect(fake.log).toEqual(['SELECT 2;', 'PRAGMA user_version = 2', 'SELECT 3;', 'PRAGMA user_version = 3']);
 });
 
 test('a failing migration rolls back and leaves the version unchanged', async () => {
-  const fake = fakeDb(1, 'BROKEN');
-  const extra: Migration[] = [...MIGRATIONS, { version: 2, sql: 'BROKEN;' }];
+  const fake = fakeDb(2, 'BROKEN');
+  const extra: Migration[] = [...MIGRATIONS, { version: 3, sql: 'BROKEN;' }];
   await expect(migrate(fake.db, extra)).rejects.toThrow('boom');
-  expect(fake.version()).toBe(1);
+  expect(fake.version()).toBe(2);
+});
+
+test('migration 2 adds the sync queue with no child data', () => {
+  const sql = MIGRATIONS.find((m) => m.version === 2)!.sql;
+  expect(sql).toContain('CREATE TABLE sync_queue (');
+  expect(sql).not.toMatch(/name|email|birth|device_id/i);
 });

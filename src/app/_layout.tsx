@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { AccountSync } from '@/components/account-sync';
 import { ReminderSync } from '@/components/reminder-sync';
 import { AuthProvider } from '@/features/account/auth-provider';
 import { DynamicNotificationsHost } from '@/components/dynamic-notifications-host';
@@ -38,6 +39,7 @@ export default function RootLayout() {
         <AuthProvider>
         <DynamicNotificationsHost>
           <ReminderSync />
+          <AccountSync />
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{

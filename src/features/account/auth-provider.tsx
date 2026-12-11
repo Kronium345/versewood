@@ -8,6 +8,8 @@ export type AuthStatus = 'unavailable' | 'loading' | 'signed-out' | 'signed-in';
 type AuthState = {
   status: AuthStatus;
   email: string | null;
+  /** Supabase user id: only used to know which account local data was merged with. */
+  userId: string | null;
   /** The current access token for api-versewood `/v1/me/*` and `/v1/account` (step 5). */
   accessToken: string | null;
   signOut: () => Promise<void>;
@@ -16,6 +18,7 @@ type AuthState = {
 const AuthContext = createContext<AuthState>({
   status: 'unavailable',
   email: null,
+  userId: null,
   accessToken: null,
   signOut: async () => {},
 });
@@ -43,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value: AuthState = {
     status,
     email: session?.user.email ?? null,
+    userId: session?.user.id ?? null,
     accessToken: session?.access_token ?? null,
     signOut: async () => {
       // Local sign-out always succeeds, even offline; the server session simply expires.

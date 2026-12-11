@@ -56,6 +56,10 @@ function warnOnce() {
 const unavailable = () =>
   new ApiError({ kind: 'http', status: 503, code: 'FIXTURE_UNAVAILABLE', requestId: 'fixture', message: t.errors.unavailableBody });
 
+const accountsUnavailable = async (): Promise<never> => {
+  throw new ApiError({ kind: 'http', status: 503, code: 'ACCOUNTS_UNAVAILABLE', requestId: 'fixture', message: t.errors.unavailableBody });
+};
+
 export function createFixtureApi(): VersewoodApi {
   return {
     isFixture: true,
@@ -79,8 +83,11 @@ export function createFixtureApi(): VersewoodApi {
       warnOnce();
       throw unavailable();
     },
-    async deleteAccount() {
-      throw new ApiError({ kind: 'http', status: 503, code: 'ACCOUNTS_UNAVAILABLE', requestId: 'fixture', message: t.errors.unavailableBody });
-    },
+    // Sample data has no accounts: every account call answers 503, never fake success.
+    deleteAccount: accountsUnavailable,
+    getAccountLibrary: accountsUnavailable,
+    putProgress: accountsUnavailable,
+    putBookmark: accountsUnavailable,
+    deleteBookmark: accountsUnavailable,
   };
 }

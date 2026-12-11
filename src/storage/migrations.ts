@@ -56,6 +56,20 @@ CREATE TABLE downloaded_assets (
 INSERT INTO local_profiles (id, display_label, mode) VALUES ('${LOCAL_PROFILE_ID}', NULL, 'explore');
 `,
   },
+  {
+    // prompts/03 step 5: account changes that couldn't reach api-versewood yet (offline or a
+    // failed push), retried in order. Only story ids and progress; nothing about the child.
+    version: 2,
+    sql: `
+CREATE TABLE sync_queue (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL CHECK (kind IN ('progress', 'bookmark-add', 'bookmark-remove')),
+  story_id TEXT NOT NULL,
+  payload TEXT,
+  created_at TEXT NOT NULL
+);
+`,
+  },
 ];
 
 export async function currentVersion(db: MigrationDb): Promise<number> {

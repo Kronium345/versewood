@@ -67,6 +67,24 @@ export async function saveProgress(
   );
 }
 
+/** Saves progress pulled from the account, keeping its own updatedAt (newer-wins merge). */
+export async function upsertProgressFromSync(db: SQLiteDatabase, progress: StoryProgress, profileId = LOCAL_PROFILE_ID) {
+  await db.runAsync(
+    `INSERT INTO story_progress (profile_id, story_id, content_version, scene_id, completed, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT (profile_id, story_id) DO UPDATE SET
+       content_version = excluded.content_version, scene_id = excluded.scene_id,
+       completed = excluded.completed, updated_at = excluded.updated_at
+     WHERE story_progress.updated_at < excluded.updated_at`,
+    profileId,
+    progress.storyId,
+    progress.contentVersion,
+    progress.sceneId,
+    progress.completed ? 1 : 0,
+    progress.updatedAt,
+  );
+}
+
 export async function listBookmarks(db: SQLiteDatabase, profileId = LOCAL_PROFILE_ID): Promise<Bookmark[]> {
   const rows = await db.getAllAsync<{ story_id: string; created_at: string }>(
     'SELECT story_id, created_at FROM bookmarks WHERE profile_id = ? ORDER BY created_at DESC',
@@ -110,6 +128,7 @@ DELETE FROM bookmarks;
 DELETE FROM settings;
 DELETE FROM downloads;
 DELETE FROM downloaded_assets;
+DELETE FROM sync_queue;
 DELETE FROM local_profiles;
 `);
     await db.runAsync("INSERT INTO local_profiles (id, display_label, mode) VALUES (?, NULL, 'explore')", LOCAL_PROFILE_ID);

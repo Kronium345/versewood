@@ -1,5 +1,9 @@
 import {
+  accountLibrarySchema,
   healthSchema,
+  saveProgressResultSchema,
+  type AccountLibrary,
+  type AccountProgress,
   scripturePassageSchema,
   storyListSchema,
   storyManifestSchema,
@@ -25,6 +29,12 @@ export type VersewoodApi = {
   getPassage(passageId: string, translation: string, options?: Signal): Promise<ScripturePassage>;
   /** DELETE /v1/account: removes the parent's synced data and their Supabase Auth user. */
   deleteAccount(accessToken: string): Promise<void>;
+  /** The signed-in parent's synced progress and bookmarks. */
+  getAccountLibrary(accessToken: string, options?: Signal): Promise<AccountLibrary>;
+  /** Saves progress unless the server has newer (then `saved: false`). */
+  putProgress(accessToken: string, progress: AccountProgress): Promise<{ saved: boolean }>;
+  putBookmark(accessToken: string, storyId: string): Promise<void>;
+  deleteBookmark(accessToken: string, storyId: string): Promise<void>;
 };
 
 export function createHttpApi(client: ApiClient): VersewoodApi {
@@ -47,5 +57,14 @@ export function createHttpApi(client: ApiClient): VersewoodApi {
         options,
       ),
     deleteAccount: (accessToken) => client.delete('/v1/account', { accessToken }),
+    getAccountLibrary: (accessToken, options) =>
+      client.get('/v1/me/library', accountLibrarySchema, { accessToken, signal: options?.signal }),
+    putProgress: async (accessToken, { storyId, ...body }) =>
+      (await client.put(`/v1/me/progress/${encodeURIComponent(storyId)}`, saveProgressResultSchema, { accessToken, json: body }))!,
+    putBookmark: async (accessToken, storyId) => {
+      await client.put(`/v1/me/bookmarks/${encodeURIComponent(storyId)}`, null, { accessToken });
+    },
+    deleteBookmark: (accessToken, storyId) =>
+      client.delete(`/v1/me/bookmarks/${encodeURIComponent(storyId)}`, { accessToken }),
   };
 }
