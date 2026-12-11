@@ -126,6 +126,14 @@ export const t = {
       generic: 'Something went wrong. Please try again.',
     },
   },
+  openApp: {
+    title: 'Open Versewood',
+    description: 'Open the Versewood app on your phone.',
+    intro: 'If Versewood is on this phone, this link opens it.',
+    button: 'Open Versewood',
+    comingSoonHeading: 'Don’t have Versewood yet?',
+    comingSoon: 'Versewood is coming soon to the App Store and Google Play.',
+  },
   deleteAccountPage: {
     title: 'Delete your Versewood account',
     intro: 'You can delete your Versewood parent account, and the data that goes with it, at any time.',

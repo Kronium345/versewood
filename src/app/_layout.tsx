@@ -61,6 +61,7 @@ export default function RootLayout() {
         <Stack.Screen name="design-system" options={{ title: t.designSystem.title }} />
         <Stack.Screen name="support" options={{ headerShown: false, title: t.support.title }} />
         <Stack.Screen name="delete-account" options={{ headerShown: false, title: t.deleteAccountPage.title }} />
+        <Stack.Screen name="open" options={{ headerShown: false, title: t.openApp.title }} />
       </Stack>
         </DynamicNotificationsHost>
         <ToastHost />

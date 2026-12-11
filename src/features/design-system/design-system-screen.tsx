@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { AppText, Badge, Button, Card, EmptyState, ErrorState, Icon, Screen } from '@/components/ui';
 import { toast } from '@/components/ui/toast';
+import { nativeCapabilities } from '@/lib/native-capabilities';
 import { showBanner } from '@/lib/notifications/banner';
 import { t } from '@/strings/en';
 import { semanticColors, tw, useTheme, type SemanticColor, type TextVariant } from '@/theme';
@@ -87,6 +88,21 @@ export function DesignSystemScreen() {
           onPress={() => showBanner({ title: 'Story time', message: 'A new adventure is waiting whenever you are ready.', icon: BookOpen })}
         />
         <Button label="Show toast" variant="secondary" onPress={() => toast.info('Saved to your Library', 'Peace in the Storm')} />
+      </Section>
+
+      <Section title="Native modules">
+        <AppText variant="caption">What this build contains. After a native batch, every row should say present.</AppText>
+        {nativeCapabilities().map((m) => (
+          <View key={m.package} style={tw`flex-row items-center justify-between gap-3`}>
+            <View style={tw`flex-1`}>
+              <AppText variant="body-strong">{m.name}</AppText>
+              <AppText variant="caption">{m.package}</AppText>
+            </View>
+            <AppText variant="label" tone={m.present ? 'ink' : 'danger'}>
+              {m.present ? 'present' : 'missing'}
+            </AppText>
+          </View>
+        ))}
       </Section>
 
       <Section title="States">
